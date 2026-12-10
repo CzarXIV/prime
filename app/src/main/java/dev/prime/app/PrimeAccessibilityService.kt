@@ -66,6 +66,7 @@ class PrimeAccessibilityService : AccessibilityService() {
     /** Could this app show a real uninstall dialog? Chats, browsers and notes never count. */
     private fun canUninstall(pkg: String) = pkg in SettingsMap.INSTALLERS || pkg in launchers
     private var strictPending = false
+    private var lastLauncherCheck = 0L
     private var lastBlock = 0L
 
     override fun onServiceConnected() {
@@ -90,6 +91,8 @@ class PrimeAccessibilityService : AccessibilityService() {
         unlockReceiver = r
         Strict.checkClock(this)
         loadLaunchers()
+        GuardWatch.clear(this)
+        GuardWatch.schedule(this)
         main.postDelayed(imageTick, 60_000L)
         main.postDelayed(clockTick, 30_000L)
     }
@@ -136,8 +139,17 @@ class PrimeAccessibilityService : AccessibilityService() {
             }
             appFriction(pkg)
         }
-        if (strict && (pkg in SettingsMap.WATCHED || canUninstall(pkg))) {
-            scheduleStrictCheck()
+        if (strict) {
+            if (pkg in SettingsMap.WATCHED) {
+                scheduleStrictCheck()
+            } else if (canUninstall(pkg)) {
+                // Home screen: new windows are checked at once (above); scrolls and redraws at most every 400 ms.
+                val t = SystemClock.elapsedRealtime()
+                if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED || t - lastLauncherCheck > 400) {
+                    lastLauncherCheck = t
+                    scheduleStrictCheck()
+                }
+            }
         }
         if (Train.guardOn && Train.capText && pkg !in SKIP) {
             scheduleTextScan()
@@ -416,6 +428,12 @@ class PrimeAccessibilityService : AccessibilityService() {
     }
 
     override fun onInterrupt() {}
+
+    override fun onUnbind(intent: Intent?): Boolean {
+        // Switched off (by you, Play Protect, or the system): have the watcher check shortly.
+        if (Strict.active) GuardWatch.checkSoon(this)
+        return super.onUnbind(intent)
+    }
 
     override fun onDestroy() {
         main.removeCallbacksAndMessages(null)

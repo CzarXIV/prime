@@ -180,5 +180,7 @@ class BootReceiver : BroadcastReceiver() {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
         Store.init(ctx)
         Reminders.schedule(ctx)
+        GuardWatch.schedule(ctx)
+        GuardWatch.checkSoon(ctx, 90_000L)
     }
 }

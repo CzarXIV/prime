@@ -82,6 +82,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Store.init(this)
         Reminders.schedule(this)
+        GuardWatch.schedule(this)
         primeEdgeToEdge()
         route.value = intent?.getStringExtra("open") ?: "home"
         setContent { PrimeTheme { App(route) } }
@@ -95,6 +96,7 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         Train.evaluate()
+        GuardWatch.check(this)
         Store.bump() // refresh permission status, counters from the guard
     }
 }

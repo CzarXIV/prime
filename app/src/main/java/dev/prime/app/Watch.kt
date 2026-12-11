@@ -47,7 +47,7 @@ object GuardWatch {
 
     fun check(ctx: Context) {
         Store.init(ctx)
-        val down = Strict.active && !a11yEnabled(ctx)
+        val down = (Strict.active || StrictRituals.enabled) && !a11yEnabled(ctx)
         if (down) alarm(ctx) else clear(ctx)
     }
 
@@ -75,7 +75,8 @@ object GuardWatch {
             Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val text = "Strict mode has ${Strict.left()} left, but nothing is being blocked. " +
+        val what = if (Strict.active) "Strict mode has ${Strict.left()} left" else "Strict rituals are on"
+        val text = "$what, but nothing is being enforced. " +
             "If Prime shows as restricted: App info → ⋮ → Allow restricted settings, then Accessibility → Prime → On."
         val n = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_prime)

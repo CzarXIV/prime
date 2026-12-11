@@ -28,6 +28,8 @@ Prime your phone for the work. An Android app that turns your digital environmen
   - moving the phone's clock doesn't shorten the lock
   - Known gap: Safe mode (and a factory reset) pause all downloaded apps, Prime included.
 
+- **Strict rituals (GUARD tab)** — at your morning and evening times, the ritual takes over the screen until it's done. Home, Back, Recents and other apps bring it straight back. Calls, WhatsApp, the keyboard and the notification shade still work. Missed it? It's waiting on your next unlock (last night's review stays owed until 4am). Done means: morning — an intention of 3+ words and all three tasks; evening — wins and a lesson of 3+ words each, plus an effort rating. The toggle can't be switched off while a ritual is due or within 30 minutes of one.
+
 ## Setup on the phone
 
 1. Install the APK (allow installs from your browser when asked).

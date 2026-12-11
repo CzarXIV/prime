@@ -67,6 +67,7 @@ class PrimeAccessibilityService : AccessibilityService() {
     private fun canUninstall(pkg: String) = pkg in SettingsMap.INSTALLERS || pkg in launchers
     private var strictPending = false
     private var lastLauncherCheck = 0L
+    private var lastRitualOpen = 0L
     private var lastBlock = 0L
 
     override fun onServiceConnected() {
@@ -95,11 +96,15 @@ class PrimeAccessibilityService : AccessibilityService() {
         GuardWatch.schedule(this)
         main.postDelayed(imageTick, 60_000L)
         main.postDelayed(clockTick, 30_000L)
+        main.postDelayed(ritualTick, 15_000L)
     }
 
     // ------------------------------------------------------------ unlock
 
     private fun onUnlock() {
+        if (StrictRituals.pending() != null) {
+            openRitual(); return
+        }
         if (!Store.unlockEnabled) return
         val now = System.currentTimeMillis()
         if (now - Store.lastUnlockShown < Store.unlockCooldownMin * 60_000L) return
@@ -137,6 +142,10 @@ class PrimeAccessibilityService : AccessibilityService() {
                     return
                 }
             }
+            if (!StrictRituals.allowed(this, pkg) && StrictRituals.pending() != null) {
+                // Home, Back, Recents or another app: the ritual comes straight back.
+                openRitual(); return
+            }
             appFriction(pkg)
         }
         if (strict) {
@@ -171,6 +180,32 @@ class PrimeAccessibilityService : AccessibilityService() {
                 .putExtra("pkg", pkg)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         )
+    }
+
+    // ------------------------------------------------------------ strict rituals
+
+    private fun openRitual() {
+        val t = SystemClock.elapsedRealtime()
+        if (t - lastRitualOpen < 700) return
+        lastRitualOpen = t
+        StrictRituals.open(this)
+    }
+
+    /** Catches the ritual's start time while you're already inside an app. */
+    private val ritualTick = object : Runnable {
+        override fun run() {
+            runCatching {
+                if (StrictRituals.pending() != null) {
+                    val pm = getSystemService(PowerManager::class.java)
+                    val km = getSystemService(KeyguardManager::class.java)
+                    if (pm?.isInteractive == true && km?.isKeyguardLocked != true) {
+                        val fg = rootInActiveWindow?.packageName?.toString()
+                        if (fg == null || !StrictRituals.allowed(this@PrimeAccessibilityService, fg)) openRitual()
+                    }
+                }
+            }
+            main.postDelayed(this, 15_000L)
+        }
     }
 
     // ------------------------------------------------------------ strict: settings lock

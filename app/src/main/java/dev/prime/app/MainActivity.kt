@@ -97,6 +97,7 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         Train.evaluate()
         GuardWatch.check(this)
+        if (StrictRituals.pending() != null) StrictRituals.open(this)
         Store.bump() // refresh permission status, counters from the guard
     }
 }
@@ -447,17 +448,33 @@ fun GuardTab() {
                     if (it) PrimeWallpaper.apply(ctx)
                 }
                 StepperRow(
-                    "Morning reminder",
+                    "Morning ritual",
                     hourLabel(Store.morningHour),
-                    onMinus = { Store.morningHour = (Store.morningHour + 23) % 24; Reminders.schedule(ctx) },
-                    onPlus = { Store.morningHour = (Store.morningHour + 1) % 24; Reminders.schedule(ctx) },
+                    onMinus = { Store.morningHour = (Store.morningHour - 1).coerceIn(3, 11); Reminders.schedule(ctx) },
+                    onPlus = { Store.morningHour = (Store.morningHour + 1).coerceIn(3, 11); Reminders.schedule(ctx) },
                 )
                 StepperRow(
-                    "Evening reminder",
+                    "Evening ritual",
                     hourLabel(Store.eveningHour),
-                    onMinus = { Store.eveningHour = (Store.eveningHour + 23) % 24; Reminders.schedule(ctx) },
-                    onPlus = { Store.eveningHour = (Store.eveningHour + 1) % 24; Reminders.schedule(ctx) },
+                    onMinus = { Store.eveningHour = (Store.eveningHour - 1).coerceIn(15, 23); Reminders.schedule(ctx) },
+                    onPlus = { Store.eveningHour = (Store.eveningHour + 1).coerceIn(15, 23); Reminders.schedule(ctx) },
                 )
+                val srLock = StrictRituals.lockReason()
+                ToggleRow(
+                    "Strict rituals",
+                    when {
+                        srLock != null -> "Locked: $srLock. You can switch it off once it's done."
+                        StrictRituals.enabled -> "Rituals take over the screen until done. Calls and WhatsApp still get through."
+                        else -> "Make the rituals full screen and unskippable until done"
+                    },
+                    StrictRituals.enabled,
+                ) { StrictRituals.setEnabled(it) }
+                if (StrictRituals.enabled && !a11y) {
+                    Text(
+                        "The guard service is off, so rituals can't take over the screen.",
+                        color = P.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                    )
+                }
             }
         }
 
@@ -602,23 +619,35 @@ fun CodeTab() {
 // ---------------------------------------------------------------- Rituals
 
 @Composable
-fun RitualTop(title: String, onClose: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+fun RitualTop(title: String, onClose: (() -> Unit)?) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(44.dp)) {
         Box(Modifier.size(12.dp).background(P.Accent))
         HGap(10)
         Label(title, color = P.Accent)
         Spacer(Modifier.weight(1f))
-        Text(
-            "✕",
-            color = P.Muted,
-            fontSize = 22.sp,
-            modifier = Modifier.clickable(onClick = onClose).padding(8.dp),
-        )
+        if (onClose != null) {
+            Text(
+                "✕",
+                color = P.Muted,
+                fontSize = 22.sp,
+                modifier = Modifier.clickable(onClick = onClose).padding(8.dp),
+            )
+        } else {
+            Label("Required", color = P.Muted)
+        }
     }
 }
 
 @Composable
-fun MorningScreen(onDone: () -> Unit) {
+fun MissingHint(text: String?) {
+    if (text != null) {
+        Gap(12)
+        Text(text, color = P.Muted, fontSize = 13.sp)
+    }
+}
+
+@Composable
+fun MorningScreen(onDone: () -> Unit, locked: Boolean = false) {
     val ctx = LocalContext.current
     val today = remember { Store.today() }
     val principle = remember { Store.principles.randomOrNull() ?: "Show up." }
@@ -629,7 +658,7 @@ fun MorningScreen(onDone: () -> Unit) {
         Modifier.fillMaxSize().background(P.Black).safeDrawingPadding()
             .verticalScroll(rememberScrollState()).padding(20.dp)
     ) {
-        RitualTop("Morning priming", onDone)
+        RitualTop("Morning priming", if (locked) null else onDone)
         Gap(28)
         Headline(principle, 34.sp)
         Gap(44)
@@ -650,19 +679,28 @@ fun MorningScreen(onDone: () -> Unit) {
             }
         }
         Gap(44)
-        BigButton("Lock it in", enabled = intention.isNotBlank()) {
+        val missing = when {
+            !locked -> null
+            wordCount(intention) < 3 -> "Your intention needs at least 3 words."
+            tasks.any { it.isBlank() } -> "Fill in all three tasks."
+            else -> null
+        }
+        BigButton("Lock it in", enabled = intention.isNotBlank() && missing == null) {
             Store.saveMorning(intention.trim(), tasks.map { it.trim() })
             if (Store.wallpaperEnabled) PrimeWallpaper.apply(ctx)
             onDone()
         }
+        MissingHint(missing)
         Gap(20)
     }
 }
 
 @Composable
-fun EveningScreen(onDone: () -> Unit) {
+fun EveningScreen(onDone: () -> Unit, locked: Boolean = false) {
     watchStore()
-    val day = Store.today()
+    val date = remember { Store.eveningDate() }
+    val day = Store.day(date)
+    val lastNight = date != java.time.LocalDate.now()
     var wins by remember { mutableStateOf(day.wins) }
     var lesson by remember { mutableStateOf(day.lesson) }
     var rating by remember { mutableIntStateOf(day.rating) }
@@ -671,9 +709,9 @@ fun EveningScreen(onDone: () -> Unit) {
         Modifier.fillMaxSize().background(P.Black).safeDrawingPadding()
             .verticalScroll(rememberScrollState()).padding(20.dp)
     ) {
-        RitualTop("Evening review", onDone)
+        RitualTop(if (lastNight) "Evening review · last night" else "Evening review", if (locked) null else onDone)
         Gap(28)
-        Headline("How did you show up today?", 34.sp)
+        Headline(if (lastNight) "How did you show up yesterday?" else "How did you show up today?", 34.sp)
         if (day.intention.isNotBlank()) {
             Gap(10)
             Text("You set out to: ${day.intention}", color = P.Muted, fontSize = 15.sp)
@@ -685,7 +723,7 @@ fun EveningScreen(onDone: () -> Unit) {
                 if (t.isNotBlank()) {
                     val done = day.done.getOrElse(i) { false }
                     Row(
-                        Modifier.fillMaxWidth().clickable { Store.toggleTask(i) }.padding(vertical = 10.dp),
+                        Modifier.fillMaxWidth().clickable { Store.toggleTask(i, date) }.padding(vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         CheckSquare(done)
@@ -719,10 +757,18 @@ fun EveningScreen(onDone: () -> Unit) {
             }
         }
         Gap(44)
-        BigButton("Close the day", enabled = rating > 0) {
-            Store.saveEvening(wins.trim(), lesson.trim(), rating)
+        val missing = when {
+            !locked -> null
+            wordCount(wins) < 3 -> "Wins need at least 3 words."
+            wordCount(lesson) < 3 -> "\"Do better tomorrow\" needs at least 3 words."
+            rating == 0 -> "Rate your effort."
+            else -> null
+        }
+        BigButton("Close the day", enabled = rating > 0 && missing == null) {
+            Store.saveEvening(wins.trim(), lesson.trim(), rating, date)
             onDone()
         }
+        MissingHint(missing)
         Gap(20)
     }
 }

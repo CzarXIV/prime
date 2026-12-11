@@ -64,6 +64,14 @@
             android:theme="@style/Theme.Prime.Translucent" />
 
         <activity
+            android:name=".RitualLockActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="dev.prime.app.ritual"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".StrictBlockActivity"
             android:exported="false"
             android:excludeFromRecents="true"

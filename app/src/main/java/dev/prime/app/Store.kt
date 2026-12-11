@@ -197,18 +197,25 @@ object Store {
         )
     }
 
-    fun saveEvening(wins: String, lesson: String, rating: Int) {
-        updateToday { it.copy(wins = wins, lesson = lesson, rating = rating, evening = true) }
+    /** The day an evening review belongs to: last night's until 4am (or morning time) if still open. */
+    fun eveningDate(): LocalDate {
+        val now = java.time.LocalDateTime.now()
+        val y = now.toLocalDate().minusDays(1)
+        return if (now.hour < minOf(4, morningHour) && !day(y).evening) y else now.toLocalDate()
+    }
+
+    fun saveEvening(wins: String, lesson: String, rating: Int, date: LocalDate = LocalDate.now()) {
+        save(day(date).copy(wins = wins, lesson = lesson, rating = rating, evening = true))
         val s = streak()
         if (s > prefs.getInt("best", 0)) prefs.edit().putInt("best", s).apply()
         bump()
     }
 
-    fun toggleTask(i: Int) = updateToday { d ->
+    fun toggleTask(i: Int, date: LocalDate = LocalDate.now()) = save(day(date).let { d ->
         val done = d.tasks.indices.map { d.done.getOrElse(it) { false } }.toMutableList()
         if (i in done.indices) done[i] = !done[i]
         d.copy(done = done)
-    }
+    })
 
     fun streak(): Int {
         var d = LocalDate.now()

@@ -15,7 +15,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -174,7 +173,7 @@ fun PauseScreen(onWalk: () -> Unit, onReset: () -> Unit, onContinue: () -> Unit)
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth().clickable(onClick = onContinue).padding(10.dp),
+            modifier = Modifier.fillMaxWidth().press(onClick = onContinue).padding(10.dp),
         )
     }
 }

@@ -8,7 +8,6 @@ import android.os.Build
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,7 +55,7 @@ fun TrainTab() {
 
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(20.dp),
+        contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 120.dp),
         verticalArrangement = Arrangement.spacedBy(32.dp),
     ) {
         item {
@@ -132,7 +131,7 @@ fun TrainTab() {
                         Modifier.fillMaxWidth()
                             .padding(vertical = 4.dp)
                             .glassOr(on)
-                            .clickable { Train.chooseLevel(i) }
+                            .press { Train.chooseLevel(i) }
                             .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
@@ -204,7 +203,7 @@ fun TrainTab() {
                         Text(
                             "Switch Prime off and on again in Accessibility settings so the guard can read on-screen text. TAP HERE →",
                             color = P.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                            modifier = Modifier.clickable {
+                            modifier = Modifier.press {
                                 ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                             }.padding(vertical = 6.dp),
                         )
@@ -232,7 +231,7 @@ fun TrainTab() {
             Column {
                 val words = Train.words
                 Row(
-                    Modifier.fillMaxWidth().clickable { showWords = !showWords }.padding(vertical = 8.dp),
+                    Modifier.fillMaxWidth().press { showWords = !showWords }.padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f)) {
@@ -272,7 +271,7 @@ fun WordChips(words: List<String>) {
     ) {
         words.forEach { w ->
             Row(
-                Modifier.glass(RoundedCornerShape(50)).clickable { Train.words = words - w }
+                Modifier.glass(RoundedCornerShape(50)).press { Train.words = words - w }
                     .padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -326,7 +325,7 @@ fun Chips(options: List<String>, selected: String, onPick: (String) -> Unit) {
             Box(
                 Modifier
                     .glassOr(on, RoundedCornerShape(50))
-                    .clickable { onPick(o) }
+                    .press { onPick(o) }
                     .padding(horizontal = 14.dp, vertical = 10.dp)
             ) {
                 Text(o, color = if (on) Color.Black else P.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)

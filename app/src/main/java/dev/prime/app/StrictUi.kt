@@ -10,7 +10,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -158,7 +157,7 @@ fun StrictSection() {
                     if (!a11y) "The guard service is off, so Strict mode can't enforce anything. Switch it back on."
                     else "Uninstall protection is off.",
                     color = P.Accent, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.clickable {
+                    modifier = Modifier.press {
                         if (!admin) adminLauncher.launch(Strict.adminIntent(ctx))
                         else ctx.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                     }.padding(vertical = 4.dp),
@@ -218,7 +217,7 @@ fun StrictSection() {
                 Text(
                     "REMOVE UNINSTALL PROTECTION",
                     color = P.Muted, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp,
-                    modifier = Modifier.clickable { Strict.removeAdmin(ctx) }.padding(vertical = 6.dp),
+                    modifier = Modifier.press { Strict.removeAdmin(ctx) }.padding(vertical = 6.dp),
                 )
             }
         }

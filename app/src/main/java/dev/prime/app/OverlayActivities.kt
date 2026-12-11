@@ -7,7 +7,6 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -179,7 +178,7 @@ fun FrictionScreen(appLabel: String, mode: Mode, onBack: () -> Unit, onAllow: ()
                 Modifier.fillMaxWidth()
                     .padding(vertical = 4.dp)
                     .border(1.5.dp, if (selected) P.Accent else P.Line)
-                    .clickable { reason = r }
+                    .press { reason = r }
                     .padding(horizontal = 16.dp, vertical = 14.dp)
             ) {
                 Text(r, color = if (selected) P.Accent else P.Text, fontSize = 16.sp, fontWeight = FontWeight.Bold)

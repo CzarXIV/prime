@@ -1,5 +1,22 @@
 package dev.prime.app
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
@@ -21,7 +38,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -120,10 +136,20 @@ fun App(route: MutableState<String>) {
         }
     }
     BackHandler(enabled = route.value != "home") { route.value = "home" }
-    when (route.value) {
-        "morning" -> MorningScreen(onDone = { route.value = "home" })
-        "evening" -> EveningScreen(onDone = { route.value = "home" })
-        else -> HomeScaffold { route.value = it }
+    AnimatedContent(
+        targetState = route.value,
+        transitionSpec = {
+            (slideInVertically(spring(dampingRatio = 0.66f, stiffness = 220f)) { it / 3 } +
+                fadeIn(tween(220)) + scaleIn(spring(dampingRatio = 0.6f, stiffness = 240f), initialScale = 0.9f)) togetherWith
+                (fadeOut(tween(160)) + scaleOut(targetScale = 0.94f))
+        },
+        label = "route",
+    ) { r ->
+        when (r) {
+            "morning" -> MorningScreen(onDone = { route.value = "home" })
+            "evening" -> EveningScreen(onDone = { route.value = "home" })
+            else -> HomeScaffold { route.value = it }
+        }
     }
 }
 
@@ -132,17 +158,39 @@ fun App(route: MutableState<String>) {
 @Composable
 fun HomeScaffold(onRitual: (String) -> Unit) {
     var tab by rememberSaveable { mutableStateOf(0) }
-    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
-        Header()
-        Box(Modifier.weight(1f)) {
-            when (tab) {
-                0 -> TodayTab(onRitual)
-                1 -> TrainTab()
-                2 -> GuardTab()
-                else -> CodeTab()
+    val page = rememberBackdrop()
+    Box(Modifier.fillMaxSize().safeDrawingPadding()) {
+        // The page is a backdrop too, so the floating tab bar blurs whatever scrolls under it.
+        BackdropSource(page, Modifier.fillMaxSize(), 30.dp) {
+            Column(Modifier.fillMaxSize()) {
+                Header()
+                AnimatedContent(
+                    targetState = tab,
+                    modifier = Modifier.weight(1f),
+                    transitionSpec = {
+                        val dir = if (targetState > initialState) 1 else -1
+                        (slideInHorizontally(spring(dampingRatio = 0.68f, stiffness = 240f)) { dir * it / 2 } +
+                            fadeIn(tween(200)) +
+                            scaleIn(spring(dampingRatio = 0.55f, stiffness = 260f), initialScale = 0.88f)) togetherWith
+                            (slideOutHorizontally(spring(dampingRatio = 0.9f, stiffness = 320f)) { -dir * it / 3 } +
+                                fadeOut(tween(150)) + scaleOut(targetScale = 0.92f))
+                    },
+                    label = "tab",
+                ) { t ->
+                    Box(Modifier.fillMaxSize()) {
+                        when (t) {
+                            0 -> TodayTab(onRitual)
+                            1 -> TrainTab()
+                            2 -> GuardTab()
+                            else -> CodeTab()
+                        }
+                    }
+                }
             }
         }
-        TabBar(tab) { tab = it }
+        CompositionLocalProvider(LocalPageBackdrop provides page) {
+            Box(Modifier.align(Alignment.BottomCenter)) { TabBar(tab) { tab = it } }
+        }
     }
 }
 
@@ -164,29 +212,45 @@ fun Header() {
 
 @Composable
 fun TabBar(tab: Int, onTab: (Int) -> Unit) {
-    Row(
+    val labels = listOf("TODAY", "TRAIN", "GUARD", "CODE")
+    // The bubble chases the selected tab on a loose spring and stretches while it travels.
+    val x by animateFloatAsState(tab.toFloat(), spring(dampingRatio = 0.55f, stiffness = 260f), label = "bubble")
+    val stretch = 1f + minOf(kotlin.math.abs(tab - x), 1f) * 0.7f
+    BoxWithConstraints(
         Modifier.fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 10.dp)
-            .height(62.dp)
-            .glassDark(RoundedCornerShape(31.dp))
+            .height(64.dp)
+            .glassDark(RoundedCornerShape(32.dp))
             .padding(6.dp)
     ) {
-        listOf("TODAY", "TRAIN", "GUARD", "CODE").forEachIndexed { i, t ->
-            val on = i == tab
-            Box(
-                Modifier.weight(1f).fillMaxHeight()
-                    .then(if (on) Modifier.glass(RoundedCornerShape(25.dp), 1.4f) else Modifier)
-                    .clip(RoundedCornerShape(25.dp))
-                    .clickable { onTab(i) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    t,
-                    color = if (on) P.Accent else P.Muted,
-                    fontWeight = FontWeight.Black,
-                    fontSize = 12.sp,
-                    letterSpacing = 2.sp,
-                )
+        val slot = maxWidth / labels.size
+        Box(
+            Modifier.width(slot).fillMaxHeight()
+                .graphicsLayer {
+                    translationX = slot.toPx() * x
+                    scaleX = stretch
+                    scaleY = 1f / kotlin.math.sqrt(stretch)
+                }
+                .shadow(16.dp, RoundedCornerShape(26.dp), ambientColor = P.Accent, spotColor = P.Accent)
+                .clip(RoundedCornerShape(26.dp))
+                .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0.08f))))
+                .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(26.dp))
+        )
+        Row(Modifier.fillMaxSize()) {
+            labels.forEachIndexed { i, t ->
+                val on = i == tab
+                Box(
+                    Modifier.weight(1f).fillMaxHeight().press { onTab(i) },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        t,
+                        color = if (on) P.Accent else P.Muted,
+                        fontWeight = FontWeight.Black,
+                        fontSize = 12.sp,
+                        letterSpacing = 2.sp,
+                    )
+                }
             }
         }
     }
@@ -206,7 +270,7 @@ fun TodayTab(onRitual: (String) -> Unit) {
 
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(20.dp),
+        contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 120.dp),
         verticalArrangement = Arrangement.spacedBy(32.dp),
     ) {
         item {
@@ -238,7 +302,7 @@ fun TodayTab(onRitual: (String) -> Unit) {
                         Box(
                             Modifier.weight(1f).height(88.dp)
                                 .glassOr(active)
-                                .clickable { setMode(ctx, m) }
+                                .press { setMode(ctx, m) }
                                 .padding(12.dp)
                         ) {
                             Text(
@@ -269,7 +333,7 @@ fun TodayTab(onRitual: (String) -> Unit) {
                         if (t.isNotBlank()) {
                             val done = day.done.getOrElse(i) { false }
                             Row(
-                                Modifier.fillMaxWidth().clickable { Store.toggleTask(i) }.padding(vertical = 10.dp),
+                                Modifier.fillMaxWidth().press { Store.toggleTask(i) }.padding(vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 CheckSquare(done)
@@ -379,7 +443,7 @@ fun GuardTab() {
         value = withContext(Dispatchers.IO) { loadApps(ctx) }
     }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 120.dp)) {
         item {
             Column {
                 Label("Setup")
@@ -406,7 +470,7 @@ fun GuardTab() {
                         letterSpacing = 2.sp,
                         modifier = Modifier
                             .padding(start = 26.dp, bottom = 8.dp)
-                            .clickable {
+                            .press {
                                 ctx.startActivity(
                                     Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${ctx.packageName}"))
                                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -515,7 +579,7 @@ fun hourLabel(h: Int): String = String.format("%02d:00", h)
 @Composable
 fun SetupRow(title: String, sub: String, ok: Boolean, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 12.dp),
+        Modifier.fillMaxWidth().press(onClick = onClick).padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(12.dp).clip(CircleShape).then(if (ok) Modifier.background(P.Accent) else Modifier.border(2.dp, P.Ghost, CircleShape)))
@@ -538,7 +602,7 @@ fun SetupRow(title: String, sub: String, ok: Boolean, onClick: () -> Unit) {
 @Composable
 fun AppRow(app: AppEntry, on: Boolean, onToggle: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(vertical = 9.dp),
+        Modifier.fillMaxWidth().press(onClick = onToggle).padding(vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val icon = app.icon
@@ -569,7 +633,7 @@ fun CodeTab() {
     watchStore()
     val list = Store.principles
     var draft by remember { mutableStateOf("") }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 120.dp)) {
         item {
             Column {
                 Headline("YOUR CODE", 44.sp)
@@ -599,7 +663,7 @@ fun CodeTab() {
                         color = P.Muted,
                         fontSize = 24.sp,
                         modifier = Modifier
-                            .clickable { Store.principles = list.filterIndexed { j, _ -> j != i } }
+                            .press { Store.principles = list.filterIndexed { j, _ -> j != i } }
                             .padding(horizontal = 10.dp),
                     )
                 }
@@ -634,7 +698,7 @@ fun RitualTop(title: String, onClose: (() -> Unit)?) {
                 "✕",
                 color = P.Muted,
                 fontSize = 22.sp,
-                modifier = Modifier.clickable(onClick = onClose).padding(8.dp),
+                modifier = Modifier.press(onClick = onClose).padding(8.dp),
             )
         } else {
             Label("Required", color = P.Muted)
@@ -727,7 +791,7 @@ fun EveningScreen(onDone: () -> Unit, locked: Boolean = false) {
                 if (t.isNotBlank()) {
                     val done = day.done.getOrElse(i) { false }
                     Row(
-                        Modifier.fillMaxWidth().clickable { Store.toggleTask(i, date) }.padding(vertical = 10.dp),
+                        Modifier.fillMaxWidth().press { Store.toggleTask(i, date) }.padding(vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         CheckSquare(done)
@@ -753,7 +817,7 @@ fun EveningScreen(onDone: () -> Unit, locked: Boolean = false) {
                 Box(
                     Modifier.weight(1f).height(56.dp)
                         .glassOr(on)
-                        .clickable { rating = n },
+                        .press { rating = n },
                     contentAlignment = Alignment.Center,
                 ) {
                     Text("$n", color = if (on) Color.Black else P.Text, fontSize = 20.sp, fontWeight = FontWeight.Black)

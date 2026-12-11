@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -56,105 +55,6 @@ object P {
     val AccentDeep = Color(0x66B0123A)
     val Text = Color(0xFFFFFFFF)
     val Muted = Color(0x99FFFFFF)
-}
-
-// ---------------------------------------------------------------- glass
-
-val GlassShape = RoundedCornerShape(22.dp)
-
-private val glassStroke = Brush.linearGradient(
-    0f to Color.White.copy(alpha = 0.42f),
-    0.35f to Color.White.copy(alpha = 0.10f),
-    0.7f to Color.White.copy(alpha = 0.04f),
-    1f to Color.White.copy(alpha = 0.20f),
-)
-
-private val accentFillBrush = Brush.linearGradient(listOf(P.Accent, P.Accent2))
-private val accentStroke = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.05f)))
-
-/** Frosted, translucent panel with a light-catching edge. */
-fun Modifier.glass(shape: Shape = GlassShape, strength: Float = 1f): Modifier = this
-    .clip(shape)
-    .background(
-        Brush.verticalGradient(
-            listOf(Color.White.copy(alpha = 0.13f * strength), Color.White.copy(alpha = 0.045f * strength))
-        )
-    )
-    .border(1.dp, glassStroke, shape)
-
-/** Darker frosted glass, for panels that float over moving content. */
-fun Modifier.glassDark(shape: Shape = GlassShape): Modifier = this
-    .clip(shape)
-    .background(Color(0xD90C0C10))
-    .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.03f))))
-    .border(1.dp, glassStroke, shape)
-
-/** Lit glass: the blaze gradient with a glossy top edge. */
-fun Modifier.accentGlass(shape: Shape = GlassShape): Modifier = this
-    .shadow(18.dp, shape, ambientColor = P.Accent, spotColor = P.Accent)
-    .clip(shape)
-    .background(accentFillBrush)
-    .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.22f), Color.Transparent), endY = 120f))
-    .border(1.dp, accentStroke, shape)
-
-fun Modifier.glassOr(on: Boolean, shape: Shape = GlassShape): Modifier =
-    if (on) accentGlass(shape) else glass(shape)
-
-/** Slowly drifting blaze light behind everything. */
-@Composable
-fun GlowBackground() {
-    val t = rememberInfiniteTransition(label = "glow")
-    val a by t.animateFloat(0f, 1f, infiniteRepeatable(tween(23_000, easing = LinearEasing), RepeatMode.Reverse), label = "a")
-    val b by t.animateFloat(0f, 1f, infiniteRepeatable(tween(31_000, easing = LinearEasing), RepeatMode.Reverse), label = "b")
-    Canvas(Modifier.fillMaxSize()) {
-        val w = size.width
-        val h = size.height
-        drawRect(P.Black)
-        fun blob(c: Color, alpha: Float, x: Float, y: Float, r: Float) {
-            drawCircle(
-                Brush.radialGradient(
-                    listOf(c.copy(alpha = alpha), c.copy(alpha = alpha * 0.35f), Color.Transparent),
-                    center = Offset(x, y), radius = r,
-                ),
-                radius = r, center = Offset(x, y),
-            )
-        }
-        blob(P.Accent, 0.55f, w * (0.10f + 0.35f * a), h * (0.08f + 0.10f * b), w * 0.95f)
-        blob(P.Crimson, 0.60f, w * (1.00f - 0.40f * b), h * (0.48f + 0.12f * a), w * 0.85f)
-        blob(P.Accent2, 0.32f, w * (0.20f + 0.30f * b), h * (0.92f - 0.08f * a), w * 0.90f)
-        drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.35f))))
-    }
-}
-
-@Composable
-fun Dot(size: Int, modifier: Modifier = Modifier) {
-    Box(
-        modifier.size(size.dp)
-            .shadow((size).dp, CircleShape, ambientColor = P.Accent, spotColor = P.Accent)
-            .clip(CircleShape)
-            .background(accentFillBrush)
-    )
-}
-
-@Composable
-fun PrimeTheme(glow: Boolean = true, content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = darkColorScheme(
-            primary = P.Accent,
-            onPrimary = Color.Black,
-            background = P.Black,
-            onBackground = P.Text,
-            surface = P.Black,
-            onSurface = P.Text,
-        ),
-    ) {
-        if (glow) {
-            Box(Modifier.fillMaxSize()) {
-                GlowBackground()
-                content()
-            }
-        } else content()
-    }
 }
 
 @Composable
@@ -214,7 +114,7 @@ fun BigButton(
             .fillMaxWidth()
             .height(58.dp)
             .then(look)
-            .clickable(enabled = enabled, onClick = onClick),
+            .press(enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(text.uppercase(), color = fg, fontWeight = FontWeight.Black, fontSize = 15.sp, letterSpacing = 3.sp)
@@ -268,7 +168,7 @@ fun CheckSquare(checked: Boolean) {
 @Composable
 fun SquareBtn(t: String, onClick: () -> Unit) {
     Box(
-        Modifier.size(42.dp).glass(CircleShape).clickable(onClick = onClick),
+        Modifier.size(42.dp).glass(CircleShape).press(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Text(t, color = P.Text, fontSize = 20.sp, fontWeight = FontWeight.Black)
@@ -295,7 +195,7 @@ fun StepperRow(title: String, value: String, onMinus: () -> Unit, onPlus: () -> 
 @Composable
 fun ToggleRow(title: String, sub: String?, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(vertical = 12.dp),
+        Modifier.fillMaxWidth().press { onChange(!checked) }.padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {

@@ -59,7 +59,18 @@ object PrimeWallpaper {
                 val h = dm.heightPixels
                 val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                 val c = Canvas(bmp)
-                c.drawColor(Color.BLACK)
+                c.drawColor(0xFF07070A.toInt())
+                // Blaze glow, matching the app.
+                fun glow(cx: Float, cy: Float, r: Float, argb: Int) {
+                    val gp = Paint(Paint.ANTI_ALIAS_FLAG)
+                    gp.shader = android.graphics.RadialGradient(
+                        cx, cy, r, intArrayOf(argb, argb and 0x00FFFFFF), null, android.graphics.Shader.TileMode.CLAMP
+                    )
+                    c.drawCircle(cx, cy, r, gp)
+                }
+                glow(w * 0.2f, h * 0.1f, w * 0.95f, 0x8CFF3B1F.toInt())
+                glow(w * 0.95f, h * 0.55f, w * 0.85f, 0x99B0123A.toInt())
+                glow(w * 0.3f, h * 0.95f, w * 0.9f, 0x52FF8A3D.toInt())
                 val heavy = if (Build.VERSION.SDK_INT >= 28) Typeface.create(Typeface.SANS_SERIF, 900, false)
                 else Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
                 val left = w * 0.08f

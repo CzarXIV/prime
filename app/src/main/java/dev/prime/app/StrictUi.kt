@@ -68,9 +68,9 @@ class StrictBlockActivity : ComponentActivity() {
 
 @Composable
 fun StrictBlockScreen(what: String, onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(P.Black).safeDrawingPadding().padding(24.dp)) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(12.dp).background(P.Accent))
+            Dot(12)
             HGap(10)
             Label("Strict mode · ${Strict.left()} left", color = P.Accent)
         }
@@ -91,9 +91,9 @@ fun StrictBlockScreen(what: String, onBack: () -> Unit) {
 @Composable
 fun StrictStopScreen(onLeave: () -> Unit) {
     val line = remember { Store.principles.randomOrNull() ?: "Show up." }
-    Column(Modifier.fillMaxSize().background(P.Black).safeDrawingPadding().padding(24.dp)) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(12.dp).background(P.Accent))
+            Dot(12)
             HGap(10)
             Label("Strict mode · ${Strict.left()} left", color = P.Accent)
         }
@@ -131,7 +131,7 @@ fun StrictSection() {
 
     Column(
         Modifier.fillMaxWidth()
-            .then(if (active) Modifier.border(2.dp, P.Accent) else Modifier.border(1.5.dp, P.Line))
+            .glass().then(if (active) Modifier.border(1.5.dp, P.Accent.copy(alpha = 0.75f), GlassShape) else Modifier)
             .padding(18.dp)
     ) {
         Label(if (active) "Strict mode · on" else "Strict mode", color = P.Accent)
@@ -232,7 +232,7 @@ fun StrictSection() {
                 ).atZone(java.time.ZoneId.systemDefault())
             )
             Gap(16)
-            Column(Modifier.fillMaxWidth().background(P.AccentDeep).padding(16.dp)) {
+            Column(Modifier.fillMaxWidth().glass().border(1.dp, P.Accent.copy(alpha = 0.6f), GlassShape).padding(16.dp)) {
                 Headline(if (active) "Add ${chosen.first}?" else "Lock for ${chosen.first}?", 24.sp)
                 Gap(6)
                 Text(
@@ -255,7 +255,7 @@ fun StrictSection() {
 @Composable
 private fun LockedRow(title: String, sub: String) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
-        Box(Modifier.padding(top = 6.dp).size(8.dp).background(P.Accent))
+        Dot(8, Modifier.padding(top = 6.dp))
         Box(Modifier.width(12.dp))
         Column {
             Text(title, color = P.Text, fontSize = 15.sp, fontWeight = FontWeight.Bold)

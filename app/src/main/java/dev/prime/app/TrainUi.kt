@@ -1,5 +1,8 @@
 package dev.prime.app
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
@@ -92,18 +95,18 @@ fun TrainTab() {
                 Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     marks.forEach { m ->
                         val mod = when (m) {
-                            1 -> Modifier.background(P.Accent)
-                            2 -> Modifier.border(2.dp, P.Ghost)
-                            else -> Modifier.background(P.Line)
+                            1 -> Modifier.clip(RoundedCornerShape(6.dp)).background(P.Accent)
+                            2 -> Modifier.border(1.5.dp, P.Ghost, RoundedCornerShape(6.dp))
+                            else -> Modifier.clip(RoundedCornerShape(6.dp)).background(P.Line)
                         }
                         Box(Modifier.weight(1f).aspectRatio(1f).then(mod))
                     }
                 }
                 Gap(8)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(10.dp).background(P.Accent)); HGap(6)
+                    Dot(10); HGap(6)
                     Text("All walk-aways", color = P.Muted, fontSize = 12.sp); HGap(16)
-                    Box(Modifier.size(10.dp).border(2.dp, P.Ghost)); HGap(6)
+                    Box(Modifier.size(10.dp).border(1.5.dp, P.Ghost, CircleShape)); HGap(6)
                     Text("Had a slip", color = P.Muted, fontSize = 12.sp)
                 }
             }
@@ -128,7 +131,7 @@ fun TrainTab() {
                     Row(
                         Modifier.fillMaxWidth()
                             .padding(vertical = 4.dp)
-                            .then(if (on) Modifier.background(P.Accent) else Modifier.border(1.5.dp, P.Line))
+                            .glassOr(on)
                             .clickable { Train.chooseLevel(i) }
                             .padding(16.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -269,7 +272,7 @@ fun WordChips(words: List<String>) {
     ) {
         words.forEach { w ->
             Row(
-                Modifier.border(1.dp, P.Line).clickable { Train.words = words - w }
+                Modifier.glass(RoundedCornerShape(50)).clickable { Train.words = words - w }
                     .padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -322,7 +325,7 @@ fun Chips(options: List<String>, selected: String, onPick: (String) -> Unit) {
             val on = o == selected
             Box(
                 Modifier
-                    .then(if (on) Modifier.background(P.Accent) else Modifier.border(1.5.dp, P.Line))
+                    .glassOr(on, RoundedCornerShape(50))
                     .clickable { onPick(o) }
                     .padding(horizontal = 14.dp, vertical = 10.dp)
             ) {

@@ -1,5 +1,8 @@
 package dev.prime.app
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -129,7 +132,7 @@ fun App(route: MutableState<String>) {
 @Composable
 fun HomeScaffold(onRitual: (String) -> Unit) {
     var tab by rememberSaveable { mutableStateOf(0) }
-    Column(Modifier.fillMaxSize().background(P.Black).safeDrawingPadding()) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding()) {
         Header()
         Box(Modifier.weight(1f)) {
             when (tab) {
@@ -151,7 +154,7 @@ fun Header() {
         Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(14.dp).background(P.Accent))
+        Dot(14)
         HGap(10)
         Text("PRIME", color = P.Text, fontSize = 22.sp, fontWeight = FontWeight.Black, letterSpacing = 5.sp)
         Spacer(Modifier.weight(1f))
@@ -161,28 +164,29 @@ fun Header() {
 
 @Composable
 fun TabBar(tab: Int, onTab: (Int) -> Unit) {
-    Column {
-        Rule()
-        Row(Modifier.fillMaxWidth().height(60.dp)) {
-            listOf("TODAY", "TRAIN", "GUARD", "CODE").forEachIndexed { i, t ->
-                Box(
-                    Modifier.weight(1f).fillMaxHeight().clickable { onTab(i) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    if (i == tab) {
-                        Box(
-                            Modifier.align(Alignment.TopCenter).fillMaxWidth(0.5f).height(3.dp)
-                                .background(P.Accent)
-                        )
-                    }
-                    Text(
-                        t,
-                        color = if (i == tab) P.Text else P.Muted,
-                        fontWeight = FontWeight.Black,
-                        fontSize = 12.sp,
-                        letterSpacing = 2.sp,
-                    )
-                }
+    Row(
+        Modifier.fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .height(62.dp)
+            .glassDark(RoundedCornerShape(31.dp))
+            .padding(6.dp)
+    ) {
+        listOf("TODAY", "TRAIN", "GUARD", "CODE").forEachIndexed { i, t ->
+            val on = i == tab
+            Box(
+                Modifier.weight(1f).fillMaxHeight()
+                    .then(if (on) Modifier.glass(RoundedCornerShape(25.dp), 1.4f) else Modifier)
+                    .clip(RoundedCornerShape(25.dp))
+                    .clickable { onTab(i) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    t,
+                    color = if (on) P.Accent else P.Muted,
+                    fontWeight = FontWeight.Black,
+                    fontSize = 12.sp,
+                    letterSpacing = 2.sp,
+                )
             }
         }
     }
@@ -233,7 +237,7 @@ fun TodayTab(onRitual: (String) -> Unit) {
                         val active = m == mode
                         Box(
                             Modifier.weight(1f).height(88.dp)
-                                .then(if (active) Modifier.background(P.Accent) else Modifier.border(1.5.dp, P.Line))
+                                .glassOr(active)
                                 .clickable { setMode(ctx, m) }
                                 .padding(12.dp)
                         ) {
@@ -317,16 +321,16 @@ fun TodayTab(onRitual: (String) -> Unit) {
                                 d.morning -> P.AccentDeep
                                 else -> P.Line
                             }
-                            Box(Modifier.weight(1f).aspectRatio(1f).background(c))
+                            Box(Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(6.dp)).background(c))
                         }
                     }
                     Gap(6)
                 }
                 Gap(6)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(10.dp).background(P.Accent)); HGap(6)
+                    Dot(10); HGap(6)
                     Text("Primed + closed", color = P.Muted, fontSize = 12.sp); HGap(16)
-                    Box(Modifier.size(10.dp).background(P.AccentDeep)); HGap(6)
+                    Box(Modifier.size(10.dp).clip(CircleShape).background(P.AccentDeep)); HGap(6)
                     Text("Primed only", color = P.Muted, fontSize = 12.sp)
                 }
             }
@@ -336,7 +340,7 @@ fun TodayTab(onRitual: (String) -> Unit) {
 
 @Composable
 fun Stat(label: String, n: Int, color: Color, modifier: Modifier, suffix: String = "") {
-    Column(modifier.border(1.5.dp, P.Line).padding(16.dp)) {
+    Column(modifier.glass().padding(16.dp)) {
         Text("$n$suffix", color = color, fontSize = 44.sp, fontWeight = FontWeight.Black, lineHeight = 46.sp, maxLines = 1)
         Label(label)
     }
@@ -514,7 +518,7 @@ fun SetupRow(title: String, sub: String, ok: Boolean, onClick: () -> Unit) {
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(12.dp).then(if (ok) Modifier.background(P.Accent) else Modifier.border(2.dp, P.Ghost)))
+        Box(Modifier.size(12.dp).clip(CircleShape).then(if (ok) Modifier.background(P.Accent) else Modifier.border(2.dp, P.Ghost, CircleShape)))
         HGap(14)
         Column(Modifier.weight(1f)) {
             Text(title, color = P.Text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
@@ -621,7 +625,7 @@ fun CodeTab() {
 @Composable
 fun RitualTop(title: String, onClose: (() -> Unit)?) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.height(44.dp)) {
-        Box(Modifier.size(12.dp).background(P.Accent))
+        Dot(12)
         HGap(10)
         Label(title, color = P.Accent)
         Spacer(Modifier.weight(1f))
@@ -655,7 +659,7 @@ fun MorningScreen(onDone: () -> Unit, locked: Boolean = false) {
     val tasks = remember { mutableStateListOf("", "", "").also { l -> for (i in 0..2) l[i] = today.tasks.getOrElse(i) { "" } } }
 
     Column(
-        Modifier.fillMaxSize().background(P.Black).safeDrawingPadding()
+        Modifier.fillMaxSize().safeDrawingPadding()
             .verticalScroll(rememberScrollState()).padding(20.dp)
     ) {
         RitualTop("Morning priming", if (locked) null else onDone)
@@ -706,7 +710,7 @@ fun EveningScreen(onDone: () -> Unit, locked: Boolean = false) {
     var rating by remember { mutableIntStateOf(day.rating) }
 
     Column(
-        Modifier.fillMaxSize().background(P.Black).safeDrawingPadding()
+        Modifier.fillMaxSize().safeDrawingPadding()
             .verticalScroll(rememberScrollState()).padding(20.dp)
     ) {
         RitualTop(if (lastNight) "Evening review · last night" else "Evening review", if (locked) null else onDone)
@@ -748,7 +752,7 @@ fun EveningScreen(onDone: () -> Unit, locked: Boolean = false) {
                 val on = n <= rating
                 Box(
                     Modifier.weight(1f).height(56.dp)
-                        .then(if (on) Modifier.background(P.Accent) else Modifier.border(1.5.dp, P.Line))
+                        .glassOr(on)
                         .clickable { rating = n },
                     contentAlignment = Alignment.Center,
                 ) {

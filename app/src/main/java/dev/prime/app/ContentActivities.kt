@@ -1,5 +1,8 @@
 package dev.prime.app
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -52,7 +55,7 @@ abstract class ContentMomentActivity : ComponentActivity() {
         Store.init(this)
         primeEdgeToEdge()
         readIntent(intent)
-        setContent { PrimeTheme { Screen() } }
+        setContent { PrimeTheme(glow = this !is ContentNudgeActivity) { Screen() } }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -126,11 +129,11 @@ class ContentNudgeActivity : ContentMomentActivity() {
         Box(Modifier.fillMaxSize().background(Color(0xB3000000))) {
             Column(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth()
-                    .background(P.Black)
+                    .glassDark(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                     .navigationBarsPadding()
                     .padding(20.dp)
             ) {
-                Box(Modifier.size(width = 40.dp, height = 4.dp).background(P.Accent))
+                Box(Modifier.size(width = 40.dp, height = 4.dp).clip(RoundedCornerShape(2.dp)).background(P.Accent))
                 Gap(16)
                 Headline("Heads up. Your call.", 28.sp)
                 Gap(6)
@@ -148,9 +151,9 @@ class ContentNudgeActivity : ContentMomentActivity() {
 fun PauseScreen(onWalk: () -> Unit, onReset: () -> Unit, onContinue: () -> Unit) {
     val line = remember { Store.principles.randomOrNull() ?: "Show up." }
     val reps = remember { Train.totalReps }
-    Column(Modifier.fillMaxSize().background(P.Black).safeDrawingPadding().padding(24.dp)) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(12.dp).background(P.Accent))
+            Dot(12)
             HGap(10)
             Label("Content guard · ${reps} reps so far", color = P.Accent)
         }
@@ -205,14 +208,14 @@ fun ResetScreen(onDone: () -> Unit) {
     // Square grows for 4s (breathe in), shrinks for 4s (breathe out).
     val inhale = ((60 - left) / 4) % 2 == 0
 
-    Column(Modifier.fillMaxSize().background(P.Black).safeDrawingPadding().padding(24.dp)) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp)) {
         Label("Reset · ${left}s", color = P.Accent)
         Gap(16)
         Headline(prompt, 34.sp)
         Spacer(Modifier.weight(1f))
         Box(Modifier.fillMaxWidth().padding(vertical = 8.dp), contentAlignment = Alignment.Center) {
             Box(Modifier.size(200.dp), contentAlignment = Alignment.Center) {
-                Box(Modifier.size((200 * scale).dp).background(P.Accent))
+                Box(Modifier.size((200 * scale).dp).accentGlass(CircleShape))
             }
         }
         Gap(14)

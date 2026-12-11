@@ -72,9 +72,9 @@ fun PrimeCard(onGo: () -> Unit, onPrime: () -> Unit) {
         if (day.intention.isNotBlank()) day.intention else Store.principles.randomOrNull() ?: "Show up."
     }
     BackHandler { onGo() }
-    Column(Modifier.fillMaxSize().background(P.Black).safeDrawingPadding().padding(24.dp)) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(12.dp).background(P.Accent))
+            Dot(12)
             HGap(10)
             Label("${mode.label} · day $streak", color = P.Text)
         }
@@ -164,9 +164,9 @@ fun FrictionScreen(appLabel: String, mode: Mode, onBack: () -> Unit, onAllow: ()
     }
     BackHandler { onBack() }
 
-    Column(Modifier.fillMaxSize().background(P.Black).safeDrawingPadding().padding(24.dp)) {
+    Column(Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(12.dp).background(P.Accent))
+            Dot(12)
             HGap(10)
             Label("${mode.label} mode", color = P.Accent)
         }

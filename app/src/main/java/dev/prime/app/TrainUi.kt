@@ -59,6 +59,7 @@ fun TrainTab() {
         verticalArrangement = Arrangement.spacedBy(32.dp),
     ) {
         item {
+            watchStore()
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     "$reps",
@@ -78,6 +79,8 @@ fun TrainTab() {
         }
 
         item {
+
+            watchStore()
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Stat("Win rate · 7d", if (total == 0) 0 else wins * 100 / total, P.Accent, Modifier.weight(1f), suffix = if (total == 0) "" else "%")
                 Stat("Reps · 7d", wins, P.Text, Modifier.weight(1f))
@@ -88,6 +91,8 @@ fun TrainTab() {
         item { StrictSection() }
 
         item {
+
+            watchStore()
             Column {
                 Label("Last 14 days")
                 Gap(10)
@@ -112,6 +117,8 @@ fun TrainTab() {
         }
 
         item {
+
+            watchStore()
             Column {
                 Label("Training level")
                 if (Strict.active) {
@@ -160,6 +167,8 @@ fun TrainTab() {
         }
 
         item {
+
+            watchStore()
             Column {
                 Label("Patterns")
                 Gap(8)
@@ -185,6 +194,8 @@ fun TrainTab() {
         }
 
         item {
+
+            watchStore()
             Column {
                 Label("Content guard")
                 if (Strict.active) {
@@ -228,6 +239,8 @@ fun TrainTab() {
         }
 
         item {
+
+            watchStore()
             Column {
                 val words = Train.words
                 Row(

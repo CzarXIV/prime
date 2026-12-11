@@ -274,6 +274,7 @@ fun TodayTab(onRitual: (String) -> Unit) {
         verticalArrangement = Arrangement.spacedBy(32.dp),
     ) {
         item {
+            watchStore()
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(
                     "$streak",
@@ -293,6 +294,8 @@ fun TodayTab(onRitual: (String) -> Unit) {
         }
 
         item {
+
+            watchStore()
             Column {
                 Label("Mode")
                 Gap(10)
@@ -323,6 +326,8 @@ fun TodayTab(onRitual: (String) -> Unit) {
         }
 
         item {
+
+            watchStore()
             Column {
                 if (day.morning) {
                     Label("Today's intention", color = P.Accent)
@@ -363,6 +368,8 @@ fun TodayTab(onRitual: (String) -> Unit) {
         }
 
         item {
+
+            watchStore()
             Column {
                 Label("Today's scorecard")
                 Gap(10)
@@ -374,6 +381,8 @@ fun TodayTab(onRitual: (String) -> Unit) {
         }
 
         item {
+
+            watchStore()
             Column {
                 Label("Last 21 days")
                 Gap(10)
@@ -445,6 +454,7 @@ fun GuardTab() {
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 120.dp)) {
         item {
+            watchStore()
             Column {
                 Label("Setup")
                 Gap(6)
@@ -494,6 +504,8 @@ fun GuardTab() {
         }
 
         item {
+
+            watchStore()
             Column {
                 Gap(28)
                 Label("Behaviour")
@@ -515,29 +527,41 @@ fun GuardTab() {
                     Store.wallpaperEnabled = it
                     if (it) PrimeWallpaper.apply(ctx)
                 }
+                Gap(16)
+                Label("Rituals")
+                Gap(4)
+                Text(
+                    "At these times the ritual takes over the screen until it's done. Calls and WhatsApp still get through.",
+                    color = P.Muted, fontSize = 13.sp,
+                )
+                val timesLocked = StrictRituals.timesLocked()
+                fun setMorning(h: Int) {
+                    if (StrictRituals.timesLocked()) return
+                    Store.morningHour = h.coerceIn(3, 11); Reminders.schedule(ctx)
+                }
+                fun setEvening(h: Int) {
+                    if (StrictRituals.timesLocked()) return
+                    Store.eveningHour = h.coerceIn(15, 23); Reminders.schedule(ctx)
+                }
                 StepperRow(
                     "Morning ritual",
                     hourLabel(Store.morningHour),
-                    onMinus = { Store.morningHour = (Store.morningHour - 1).coerceIn(3, 11); Reminders.schedule(ctx) },
-                    onPlus = { Store.morningHour = (Store.morningHour + 1).coerceIn(3, 11); Reminders.schedule(ctx) },
+                    onMinus = { setMorning(Store.morningHour - 1) },
+                    onPlus = { setMorning(Store.morningHour + 1) },
                 )
                 StepperRow(
                     "Evening ritual",
                     hourLabel(Store.eveningHour),
-                    onMinus = { Store.eveningHour = (Store.eveningHour - 1).coerceIn(15, 23); Reminders.schedule(ctx) },
-                    onPlus = { Store.eveningHour = (Store.eveningHour + 1).coerceIn(15, 23); Reminders.schedule(ctx) },
+                    onMinus = { setEvening(Store.eveningHour - 1) },
+                    onPlus = { setEvening(Store.eveningHour + 1) },
                 )
-                val srLock = StrictRituals.lockReason()
-                ToggleRow(
-                    "Strict rituals",
-                    when {
-                        srLock != null -> "Locked: $srLock. You can switch it off once it's done."
-                        StrictRituals.enabled -> "Rituals take over the screen until done. Calls and WhatsApp still get through."
-                        else -> "Make the rituals full screen and unskippable until done"
-                    },
-                    StrictRituals.enabled,
-                ) { StrictRituals.setEnabled(it) }
-                if (StrictRituals.enabled && !a11y) {
+                if (timesLocked) {
+                    Text(
+                        "Locked: ${StrictRituals.lockReason()}. Times can change again once it's done.",
+                        color = P.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                    )
+                }
+                if (!a11y) {
                     Text(
                         "The guard service is off, so rituals can't take over the screen.",
                         color = P.Accent, fontSize = 13.sp, fontWeight = FontWeight.Bold,
@@ -547,6 +571,8 @@ fun GuardTab() {
         }
 
         item {
+
+            watchStore()
             Column {
                 Gap(28)
                 Label("Distraction list · ${blocked.size} apps")
@@ -635,6 +661,7 @@ fun CodeTab() {
     var draft by remember { mutableStateOf("") }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(start = 20.dp, top = 20.dp, end = 20.dp, bottom = 120.dp)) {
         item {
+            watchStore()
             Column {
                 Headline("YOUR CODE", 44.sp)
                 Gap(8)
@@ -671,6 +698,7 @@ fun CodeTab() {
             }
         }
         item {
+            watchStore()
             Column {
                 Gap(20)
                 Field(draft, { draft = it }, "Add a line you live by", size = 18.sp, singleLine = false)

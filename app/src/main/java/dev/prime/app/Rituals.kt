@@ -22,22 +22,21 @@ import java.time.ZoneId
 object StrictRituals {
     private val p get() = Store.prefs
 
-    var enabled: Boolean
-        get() = p.getBoolean("sr_on", false)
-        private set(v) {
-            p.edit().putBoolean("sr_on", v).apply(); Store.bump()
+    /** Rituals are always strict. */
+    val enabled: Boolean get() = true
+
+    /** Rituals that started before Prime first ran this rule are never forced (no surprise lock on install). */
+    private val enabledAt: Long
+        get() {
+            val v = p.getLong("sr_since", 0L)
+            if (v != 0L) return v
+            val now = System.currentTimeMillis()
+            p.edit().putLong("sr_since", now).apply()
+            return now
         }
 
-    /** Rituals that started before this moment are never forced (no surprise lock on switching on). */
-    private val enabledAt: Long get() = p.getLong("sr_since", 0L)
-
-    /** Returns false if the change isn't allowed right now. */
-    fun setEnabled(v: Boolean): Boolean {
-        if (!v && toggleLocked()) return false
-        if (v && !enabled) p.edit().putLong("sr_since", System.currentTimeMillis()).apply()
-        enabled = v
-        return true
-    }
+    /** Ritual times can only be changed while no ritual is due. */
+    fun timesLocked(): Boolean = pending() != null
 
     private fun at(d: LocalDate, hour: Int): Long =
         d.atTime(hour, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
@@ -76,15 +75,8 @@ object StrictRituals {
         return ((starts.minOrNull() ?: ms) - ms) / 60_000L
     }
 
-    /** Can't switch off while a ritual is due or within 30 minutes of one starting. */
-    fun toggleLocked(): Boolean = enabled && (pending() != null || minutesToNext() < 30)
-
-    fun lockReason(): String? {
-        if (!enabled) return null
-        pending()?.let { return if (it == "morning") "Morning priming is due" else "Evening review is due" }
-        val m = minutesToNext()
-        return if (m < 30) "A ritual starts in ${m + 1} min" else null
-    }
+    fun lockReason(): String? =
+        pending()?.let { if (it == "morning") "Morning priming is due" else "Evening review is due" }
 
     // ---- what may stay on screen while a ritual is due
     private val ALWAYS = setOf(

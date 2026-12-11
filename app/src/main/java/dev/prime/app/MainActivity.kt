@@ -118,8 +118,8 @@ fun App(route: MutableState<String>) {
     }
     BackHandler(enabled = route.value != "home") { route.value = "home" }
     when (route.value) {
-        "morning" -> MorningScreen { route.value = "home" }
-        "evening" -> EveningScreen { route.value = "home" }
+        "morning" -> MorningScreen(onDone = { route.value = "home" })
+        "evening" -> EveningScreen(onDone = { route.value = "home" })
         else -> HomeScaffold { route.value = it }
     }
 }

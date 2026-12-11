@@ -245,11 +245,6 @@ fun GlowBackground() {
         blob(P.Accent2, 0.60f, w * (0.5f + 0.42f * sin(2 * t + 2f)), h * (0.88f + 0.08f * cos(t)), w * 0.56f)
         blob(Color(0xFFFF2D6F), 0.55f, w * (0.5f + 0.46f * sin(t + 3f)), h * (0.10f + 0.30f * (1 + cos(t)) / 2), w * 0.40f)
         blob(Color(0xFFFFC46B), 0.45f, w * (0.5f + 0.36f * cos(3 * t)), h * (0.42f + 0.30f * sin(2 * t)), w * 0.26f)
-        for (s in SPARKS) {
-            val x = w * (0.5f + 0.45f * sin(s.fx * t + s.px))
-            val y = h * (0.5f + 0.45f * cos(s.fy * t + s.py))
-            drawCircle(s.c.copy(alpha = 0.9f), radius = s.r.dp.toPx(), center = Offset(x, y))
-        }
         drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.30f))))
     }
 }
@@ -266,12 +261,8 @@ fun Dot(size: Int, modifier: Modifier = Modifier) {
 
 @Composable
 fun PrimeTheme(glow: Boolean = true, content: @Composable () -> Unit) {
-    val tr = rememberInfiniteTransition(label = "light")
-    val time = tr.animateFloat(
-        0f, (2 * PI).toFloat(),
-        infiniteRepeatable(tween(20_000, easing = LinearEasing), RepeatMode.Restart),
-        label = "t",
-    )
+    // A still background: the lights are fixed in place.
+    val time = remember { mutableFloatStateOf(0.6f) }
     val bg = rememberBackdrop()
     MaterialTheme(
         colorScheme = darkColorScheme(

@@ -269,7 +269,7 @@ class PrimeAccessibilityService : AccessibilityService() {
         val v = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(0xFF000000.toInt())
+            setBackgroundColor(0xFFEEF3FA.toInt())
             isClickable = true // swallow touches
             addView(TextView(this@PrimeAccessibilityService).apply {
                 text = "LOCKED"
@@ -409,14 +409,14 @@ class PrimeAccessibilityService : AccessibilityService() {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(0xFF000000.toInt())
+            setBackgroundColor(0xFFFFFFFF.toInt())
             setPadding(0, 0, dp(8f), 0)
         }
         val bar = View(this).apply { setBackgroundColor(ACCENT_ARGB) }
         row.addView(bar, LinearLayout.LayoutParams(dp(5f), dp(56f)))
         val msg = TextView(this).apply {
             text = "PRIME NOTICED. YOUR CALL."
-            setTextColor(0xFFFFFFFF.toInt())
+            setTextColor(0xFF0A1A33.toInt())
             textSize = 13f
             typeface = Typeface.DEFAULT_BOLD
             letterSpacing = 0.1f
@@ -425,7 +425,7 @@ class PrimeAccessibilityService : AccessibilityService() {
         row.addView(msg, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
         val btn = TextView(this).apply {
             text = "WALK AWAY"
-            setTextColor(0xFF000000.toInt())
+            setTextColor(0xFFFFFFFF.toInt())
             setBackgroundColor(ACCENT_ARGB)
             textSize = 12f
             typeface = Typeface.DEFAULT_BOLD

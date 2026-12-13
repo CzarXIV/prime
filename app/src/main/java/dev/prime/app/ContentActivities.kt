@@ -125,7 +125,7 @@ class ContentNudgeActivity : ContentMomentActivity() {
     @Composable
     override fun Screen() {
         BackHandler { walkAway() }
-        Box(Modifier.fillMaxSize().background(Color(0xB3000000))) {
+        Box(Modifier.fillMaxSize().background(Color(0x8C0A1A33))) {
             Column(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth()
                     .glassDark(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))

@@ -21,7 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -118,7 +118,7 @@ private fun Modifier.backdropBlur(shape: Shape, vararg layers: Backdrop?): Modif
                 drawRect(
                     Brush.linearGradient(
                         0f to Color.Transparent,
-                        0.5f to Color.White.copy(alpha = 0.10f),
+                        0.5f to Color.White.copy(alpha = 0.30f),
                         1f to Color.Transparent,
                         start = Offset(sx - size.width * 0.6f, 0f),
                         end = Offset(sx + size.width * 0.2f, size.height),
@@ -133,10 +133,10 @@ private fun Modifier.backdropBlur(shape: Shape, vararg layers: Backdrop?): Modif
 val GlassShape = RoundedCornerShape(22.dp)
 
 private val glassStroke = Brush.linearGradient(
-    0f to Color.White.copy(alpha = 0.50f),
-    0.35f to Color.White.copy(alpha = 0.12f),
-    0.7f to Color.White.copy(alpha = 0.05f),
-    1f to Color.White.copy(alpha = 0.25f),
+    0f to Color.White.copy(alpha = 0.95f),
+    0.4f to Color.White.copy(alpha = 0.45f),
+    0.75f to Color(0x140A1A33),
+    1f to Color.White.copy(alpha = 0.70f),
 )
 val accentFillBrush = Brush.linearGradient(listOf(P.Accent, P.Accent2))
 private val accentStroke = Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.6f), Color.White.copy(alpha = 0.05f)))
@@ -157,12 +157,12 @@ private fun Modifier.blurpIn(from: Float = 0.9f): Modifier = composed {
 /** Frosted glass: real blur of what's behind, a light tint and a light-catching edge. */
 fun Modifier.glass(shape: Shape = GlassShape, strength: Float = 1f): Modifier = composed {
     this
-        .blurpIn()
+        .shadow(10.dp, shape, ambientColor = Color(0x330A1A33), spotColor = Color(0x330A1A33))
         .backdropBlur(shape, LocalBackdrop.current)
         .clip(shape)
         .background(
             Brush.verticalGradient(
-                listOf(Color.White.copy(alpha = 0.16f * strength), Color.White.copy(alpha = 0.05f * strength))
+                listOf(Color.White.copy(alpha = (0.62f * strength).coerceAtMost(0.95f)), Color.White.copy(alpha = (0.36f * strength).coerceAtMost(0.9f)))
             )
         )
         .border(1.dp, glassStroke, shape)
@@ -173,15 +173,14 @@ fun Modifier.glassDark(shape: Shape = GlassShape): Modifier = composed {
     this
         .backdropBlur(shape, LocalBackdrop.current, LocalPageBackdrop.current)
         .clip(shape)
-        .background(Color(0x8C0C0C10))
-        .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.12f), Color.White.copy(alpha = 0.03f))))
+        .background(Color(0x99FFFFFF))
+        .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.45f), Color.White.copy(alpha = 0.15f))))
         .border(1.dp, glassStroke, shape)
 }
 
 /** Lit glass: the blaze gradient with a glossy top. Pops in with a bounce. */
 fun Modifier.accentGlass(shape: Shape = GlassShape): Modifier = composed {
     this
-        .blurpIn(0.8f)
         .shadow(22.dp, shape, ambientColor = P.Accent, spotColor = P.Accent)
         .clip(shape)
         .background(accentFillBrush)
@@ -240,12 +239,11 @@ fun GlowBackground() {
                 radius = r, center = Offset(x, y),
             )
         }
-        blob(P.Accent, 0.80f, w * (0.5f + 0.42f * sin(t)), h * (0.20f + 0.14f * cos(2 * t)), w * 0.62f)
-        blob(P.Crimson, 0.85f, w * (0.5f + 0.48f * cos(t + 1f)), h * (0.56f + 0.20f * sin(t)), w * 0.66f)
-        blob(P.Accent2, 0.60f, w * (0.5f + 0.42f * sin(2 * t + 2f)), h * (0.88f + 0.08f * cos(t)), w * 0.56f)
-        blob(Color(0xFFFF2D6F), 0.55f, w * (0.5f + 0.46f * sin(t + 3f)), h * (0.10f + 0.30f * (1 + cos(t)) / 2), w * 0.40f)
-        blob(Color(0xFFFFC46B), 0.45f, w * (0.5f + 0.36f * cos(3 * t)), h * (0.42f + 0.30f * sin(2 * t)), w * 0.26f)
-        drawRect(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.30f))))
+        blob(P.Accent, 0.30f, w * (0.5f + 0.42f * sin(t)), h * (0.20f + 0.14f * cos(2 * t)), w * 0.62f)
+        blob(P.Crimson, 0.55f, w * (0.5f + 0.48f * cos(t + 1f)), h * (0.56f + 0.20f * sin(t)), w * 0.66f)
+        blob(P.Accent2, 0.22f, w * (0.5f + 0.42f * sin(2 * t + 2f)), h * (0.88f + 0.08f * cos(t)), w * 0.56f)
+        blob(Color(0xFF9EC2FF), 0.60f, w * (0.5f + 0.46f * sin(t + 3f)), h * (0.10f + 0.30f * (1 + cos(t)) / 2), w * 0.40f)
+        blob(Color(0xFFFFFFFF), 0.80f, w * (0.5f + 0.36f * cos(3 * t)), h * (0.42f + 0.30f * sin(2 * t)), w * 0.30f)
     }
 }
 
@@ -265,9 +263,9 @@ fun PrimeTheme(glow: Boolean = true, content: @Composable () -> Unit) {
     val time = remember { mutableFloatStateOf(0.6f) }
     val bg = rememberBackdrop()
     MaterialTheme(
-        colorScheme = darkColorScheme(
+        colorScheme = lightColorScheme(
             primary = P.Accent,
-            onPrimary = Color.Black,
+            onPrimary = Color.White,
             background = P.Black,
             onBackground = P.Text,
             surface = P.Black,

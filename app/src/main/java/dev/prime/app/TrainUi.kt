@@ -144,14 +144,14 @@ fun TrainTab() {
                     ) {
                         Text(
                             "${i + 1}",
-                            color = if (on) Color.Black else P.Accent,
+                            color = if (on) P.OnAccent else P.Accent,
                             fontSize = 22.sp,
                             fontWeight = FontWeight.Black,
                             modifier = Modifier.width(34.dp),
                         )
                         Column(Modifier.weight(1f)) {
-                            Text(l.name, color = if (on) Color.Black else P.Text, fontSize = 16.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-                            Text(l.desc, color = if (on) Color.Black else P.Muted, fontSize = 13.sp)
+                            Text(l.name, color = if (on) P.OnAccent else P.Text, fontSize = 16.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+                            Text(l.desc, color = if (on) P.OnAccent else P.Muted, fontSize = 13.sp)
                         }
                     }
                 }
@@ -341,7 +341,7 @@ fun Chips(options: List<String>, selected: String, onPick: (String) -> Unit) {
                     .press { onPick(o) }
                     .padding(horizontal = 14.dp, vertical = 10.dp)
             ) {
-                Text(o, color = if (on) Color.Black else P.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(o, color = if (on) P.OnAccent else P.Text, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

@@ -1,9 +1,11 @@
 <resources>
-    <style name="Theme.Prime" parent="android:Theme.Material.NoActionBar">
-        <item name="android:windowBackground">#000000</item>
-        <item name="android:statusBarColor">#000000</item>
-        <item name="android:navigationBarColor">#000000</item>
-        <item name="android:colorAccent">#FF3B1F</item>
+    <style name="Theme.Prime" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/prime_bg</item>
+        <item name="android:statusBarColor">@color/prime_bg</item>
+        <item name="android:navigationBarColor">@color/prime_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:colorAccent">@color/prime_blue</item>
     </style>
 
     <style name="Theme.Prime.Translucent" parent="android:Theme.Translucent.NoTitleBar">

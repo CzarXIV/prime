@@ -89,8 +89,8 @@ import kotlinx.coroutines.withContext
 
 fun ComponentActivity.primeEdgeToEdge() {
     enableEdgeToEdge(
-        statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
-        navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+        statusBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
+        navigationBarStyle = SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT),
     )
 }
 
@@ -139,9 +139,7 @@ fun App(route: MutableState<String>) {
     AnimatedContent(
         targetState = route.value,
         transitionSpec = {
-            (slideInVertically(spring(dampingRatio = 0.66f, stiffness = 220f)) { it / 3 } +
-                fadeIn(tween(220)) + scaleIn(spring(dampingRatio = 0.6f, stiffness = 240f), initialScale = 0.9f)) togetherWith
-                (fadeOut(tween(160)) + scaleOut(targetScale = 0.94f))
+            (fadeIn(tween(180)) + slideInVertically(tween(200)) { it / 24 }) togetherWith fadeOut(tween(120))
         },
         label = "route",
     ) { r ->
@@ -168,12 +166,10 @@ fun HomeScaffold(onRitual: (String) -> Unit) {
                     targetState = tab,
                     modifier = Modifier.weight(1f),
                     transitionSpec = {
+                        // Subtle: a short fade with a small slide. No bounce, no scaling.
                         val dir = if (targetState > initialState) 1 else -1
-                        (slideInHorizontally(spring(dampingRatio = 0.68f, stiffness = 240f)) { dir * it / 2 } +
-                            fadeIn(tween(200)) +
-                            scaleIn(spring(dampingRatio = 0.55f, stiffness = 260f), initialScale = 0.88f)) togetherWith
-                            (slideOutHorizontally(spring(dampingRatio = 0.9f, stiffness = 320f)) { -dir * it / 3 } +
-                                fadeOut(tween(150)) + scaleOut(targetScale = 0.92f))
+                        (fadeIn(tween(180)) + slideInHorizontally(tween(200)) { dir * it / 14 }) togetherWith
+                            fadeOut(tween(120))
                     },
                     label = "tab",
                 ) { t ->
@@ -213,9 +209,8 @@ fun Header() {
 @Composable
 fun TabBar(tab: Int, onTab: (Int) -> Unit) {
     val labels = listOf("TODAY", "TRAIN", "GUARD", "CODE")
-    // The bubble chases the selected tab on a loose spring and stretches while it travels.
-    val x by animateFloatAsState(tab.toFloat(), spring(dampingRatio = 0.55f, stiffness = 260f), label = "bubble")
-    val stretch = 1f + minOf(kotlin.math.abs(tab - x), 1f) * 0.7f
+    // The highlight sits on the selected tab: no chase, no stretch.
+    val x = tab.toFloat()
     BoxWithConstraints(
         Modifier.fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 10.dp)
@@ -228,13 +223,11 @@ fun TabBar(tab: Int, onTab: (Int) -> Unit) {
             Modifier.width(slot).fillMaxHeight()
                 .graphicsLayer {
                     translationX = slot.toPx() * x
-                    scaleX = stretch
-                    scaleY = 1f / kotlin.math.sqrt(stretch)
                 }
-                .shadow(16.dp, RoundedCornerShape(26.dp), ambientColor = P.Accent, spotColor = P.Accent)
+                .shadow(8.dp, RoundedCornerShape(26.dp), ambientColor = P.Accent, spotColor = P.Accent)
                 .clip(RoundedCornerShape(26.dp))
-                .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.24f), Color.White.copy(alpha = 0.08f))))
-                .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(26.dp))
+                .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.98f), Color.White.copy(alpha = 0.80f))))
+                .border(1.dp, P.Accent.copy(alpha = 0.18f), RoundedCornerShape(26.dp))
         )
         Row(Modifier.fillMaxSize()) {
             labels.forEachIndexed { i, t ->
@@ -310,7 +303,7 @@ fun TodayTab(onRitual: (String) -> Unit) {
                         ) {
                             Text(
                                 m.label.replace(" ", "\n"),
-                                color = if (active) Color.Black else P.Text,
+                                color = if (active) P.OnAccent else P.Text,
                                 fontWeight = FontWeight.Black,
                                 fontSize = 16.sp,
                                 lineHeight = 17.sp,
@@ -848,7 +841,7 @@ fun EveningScreen(onDone: () -> Unit, locked: Boolean = false) {
                         .press { rating = n },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text("$n", color = if (on) Color.Black else P.Text, fontSize = 20.sp, fontWeight = FontWeight.Black)
+                    Text("$n", color = if (on) P.OnAccent else P.Text, fontSize = 20.sp, fontWeight = FontWeight.Black)
                 }
             }
         }

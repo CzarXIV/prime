@@ -25,7 +25,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import java.util.Calendar
 
-const val ACCENT_ARGB = 0xFFFF3B1F.toInt()
+const val ACCENT_ARGB = 0xFF02439F.toInt()
 
 fun setMode(ctx: Context, m: Mode) {
     Store.mode = m
@@ -59,7 +59,7 @@ object PrimeWallpaper {
                 val h = dm.heightPixels
                 val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
                 val c = Canvas(bmp)
-                c.drawColor(0xFF07070A.toInt())
+                c.drawColor(0xFFEEF3FA.toInt())
                 // Blaze glow, matching the app.
                 fun glow(cx: Float, cy: Float, r: Float, argb: Int) {
                     val gp = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -68,9 +68,9 @@ object PrimeWallpaper {
                     )
                     c.drawCircle(cx, cy, r, gp)
                 }
-                glow(w * 0.2f, h * 0.1f, w * 0.95f, 0x8CFF3B1F.toInt())
-                glow(w * 0.95f, h * 0.55f, w * 0.85f, 0x99B0123A.toInt())
-                glow(w * 0.3f, h * 0.95f, w * 0.9f, 0x52FF8A3D.toInt())
+                glow(w * 0.2f, h * 0.1f, w * 0.95f, 0x4D02439F)
+                glow(w * 0.95f, h * 0.55f, w * 0.85f, 0x8C6FA3EF.toInt())
+                glow(w * 0.3f, h * 0.95f, w * 0.9f, 0x999EC2FF.toInt())
                 val heavy = if (Build.VERSION.SDK_INT >= 28) Typeface.create(Typeface.SANS_SERIF, 900, false)
                 else Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
                 val left = w * 0.08f
@@ -80,7 +80,7 @@ object PrimeWallpaper {
                 p.color = ACCENT_ARGB
                 c.drawRect(left, y, left + w * 0.14f, y + w * 0.022f, p)
 
-                p.color = Color.WHITE
+                p.color = 0xFF0A1A33.toInt()
                 p.textSize = w * 0.16f
                 y += w * 0.20f
                 for (line in mode.label.split(" ")) {
@@ -88,7 +88,7 @@ object PrimeWallpaper {
                     y += p.textSize * 0.98f
                 }
 
-                p.color = 0xFF8C8C8C.toInt()
+                p.color = 0x990A1A33.toInt()
                 p.textSize = w * 0.04f
                 p.letterSpacing = 0.15f
                 c.drawText(mode.tagline.uppercase(), left, y + w * 0.02f, p)

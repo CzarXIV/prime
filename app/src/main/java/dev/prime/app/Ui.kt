@@ -46,15 +46,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 object P {
-    val Black = Color(0xFF07070A)
-    val Line = Color(0x1FFFFFFF)
-    val Ghost = Color(0x52FFFFFF)
-    val Accent = Color(0xFFFF3B1F)
-    val Accent2 = Color(0xFFFF8A3D)
-    val Crimson = Color(0xFFB0123A)
-    val AccentDeep = Color(0x66B0123A)
-    val Text = Color(0xFFFFFFFF)
-    val Muted = Color(0x99FFFFFF)
+    /** Background: a soft blue-white that lets #02439F read clearly. */
+    val Black = Color(0xFFEEF3FA)
+    val Line = Color(0x1A0A1A33)
+    val Ghost = Color(0x660A1A33)
+    val Accent = Color(0xFF02439F)
+    val Accent2 = Color(0xFF0B57C4)
+    val Crimson = Color(0xFF6FA3EF)
+    val AccentDeep = Color(0x5902439F)
+    val Text = Color(0xFF0A1A33)
+    val Muted = Color(0x990A1A33)
+    val OnAccent = Color(0xFFFFFFFF)
 }
 
 @Composable
@@ -64,7 +66,7 @@ fun Gap(h: Int) = Spacer(Modifier.height(h.dp))
 fun HGap(w: Int) = Spacer(Modifier.width(w.dp))
 
 @Composable
-fun Rule() = Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.08f)))
+fun Rule() = Box(Modifier.fillMaxWidth().height(1.dp).background(Color(0x140A1A33)))
 
 @Composable
 fun Label(text: String, modifier: Modifier = Modifier, color: Color = P.Muted) {
@@ -105,7 +107,7 @@ fun BigButton(
         else -> Modifier.glass(shape, if (enabled) 1f else 0.6f)
     }
     val fg = when {
-        filled && enabled -> Color.Black
+        filled && enabled -> P.OnAccent
         enabled -> P.Text
         else -> P.Ghost
     }
@@ -161,7 +163,7 @@ fun CheckSquare(checked: Boolean) {
         Modifier.size(26.dp).glassOr(checked, shape),
         contentAlignment = Alignment.Center,
     ) {
-        if (checked) Text("✓", color = Color.Black, fontWeight = FontWeight.Black, fontSize = 14.sp)
+        if (checked) Text("✓", color = P.OnAccent, fontWeight = FontWeight.Black, fontSize = 14.sp)
     }
 }
 
@@ -207,12 +209,12 @@ fun ToggleRow(title: String, sub: String?, checked: Boolean, onChange: (Boolean)
             checked = checked,
             onCheckedChange = onChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Color.Black,
+                checkedThumbColor = Color.White,
                 checkedTrackColor = P.Accent,
                 checkedBorderColor = P.Accent,
                 uncheckedThumbColor = P.Muted,
-                uncheckedTrackColor = Color.White.copy(alpha = 0.08f),
-                uncheckedBorderColor = Color.White.copy(alpha = 0.25f),
+                uncheckedTrackColor = Color(0x0F0A1A33),
+                uncheckedBorderColor = Color(0x400A1A33),
             ),
         )
     }
